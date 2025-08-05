@@ -1,13 +1,13 @@
 import 'package:pokedex_app/features/domain/entities/pokemon_service_entity.dart';
 import 'package:pokedex_app/features/infraestructure/mappers/sprites/pokemon_sprites_mapper.dart';
-import 'package:pokedex_app/features/infraestructure/mappers/types/pokemon_type_mapper.dart';
+import 'package:pokedex_app/features/infraestructure/mappers/types/pokemon_types_mapper.dart';
 
 class PokemonServiceMapper {
   static PokemonServiceEntity fromJson(Map<String, dynamic> json) {
     return PokemonServiceEntity(
       id: json['id'] as int,
       name: json['name'] as String,
-      types: PokemonTypeMapper.fromJson(json),
+      types: PokemonTypesMapper.fromJson(json),
       sprite: PokemonSpritesMapper.fromJson(
         json['sprites'] as Map<String, dynamic>,
       ),
@@ -18,7 +18,7 @@ class PokemonServiceMapper {
     return {
       'id': entity.id,
       'name': entity.name,
-      'types': PokemonTypeMapper.toJson(entity.types),
+      'types': PokemonTypesMapper.toJson(entity.types),
       'sprites': PokemonSpritesMapper.toJson(entity.sprite),
     };
   }

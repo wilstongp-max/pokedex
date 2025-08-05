@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pokedex_app/features/domain/entities/pokemon_enitity.dart';
 import 'package:pokedex_app/features/pokemon/presentation/provider/pokemon_provider.dart';
+import 'package:pokedex_app/features/pokemon/presentation/widgets/loading_widget.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_card.dart';
 import 'package:pokedex_app/features/shared/widgets/sort_options.dart';
 import 'package:pokedex_app/features/shared/widgets/type_filter.dart';
 
 //ref.watch( )
-
+//revisa los cambios
 //state no recibe cosas
+//los lee
 class PokemonListScreen extends ConsumerStatefulWidget {
   const PokemonListScreen({super.key});
 
@@ -39,7 +41,7 @@ class _PokemonListrScreenState extends ConsumerState<PokemonListScreen> {
 
   Future<void> _refreshPokemons() async {
     // Aquí podrías llamar al método para refrescar la lista de pokemones
-    // ref.read(pokemonProvider.notifier).getPokemonList();
+    ref.read(pokemonProvider.notifier).getPokemonList();
   }
 
   final TextEditingController _searchController = TextEditingController();
@@ -75,6 +77,7 @@ class _PokemonListrScreenState extends ConsumerState<PokemonListScreen> {
   ];
   @override
   Widget build(BuildContext context) {
+    final pokemonState = ref.watch(pokemonProvider);
     return Scaffold(
         backgroundColor: Colors.grey[100],
         body: SafeArea(
@@ -96,36 +99,52 @@ class _PokemonListrScreenState extends ConsumerState<PokemonListScreen> {
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12)),
             ),
           ),
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: const Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      child: TypeFilter(),
-                    ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: const Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    child: TypeFilter(),
                   ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: SizedBox(
-                      child: SortOptions(),
-                    ),
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: SizedBox(
+                    child: SortOptions(),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),
           Expanded(
-              child: ListView.builder(
+            child: Builder(builder: (context) {
+              //estado de carga
+              if (pokemonState.isLoading && pokemonState.pokemons.isEmpty) {
+                return const LoadingWidget();
+              }
+              //determinar como se muestra la data
+              List<dynamic> displayList = [];
+              displayList = pokemonState.pokemons;
+              //logica para mostrar el listado
+              if (displayList.isEmpty && !pokemonState.isLoading) {
+                return const Center(
+                  child: Text('No hay pokemons disponibles'),
+                );
+              }
+              return ListView.builder(
                   padding: const EdgeInsets.all(16),
-                  itemCount: pokemonList.length,
+                  itemCount:
+                      displayList.length + (pokemonState.isLoadingMore ? 1 : 0),
                   itemBuilder: (context, index) {
+                    final pokemon = displayList[index];
                     return PokemonCard(
-                      pokemon: pokemonList[index],
+                      pokemon: pokemon,
                     );
-                  }))
+                  });
+            }),
+          )
           //SizedBox(height: 30),
         ])));
   }

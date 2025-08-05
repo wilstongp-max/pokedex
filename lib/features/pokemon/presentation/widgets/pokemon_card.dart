@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:pokedex_app/features/domain/entities/pokemon_enitity.dart';
+import 'package:pokedex_app/features/domain/entities/pokemon_service_entity.dart';
 import 'package:pokedex_app/features/pokemon/presentation/widgets/pokemon_type_chip.dart';
 
 //state no recibe cosas
 class PokemonCard extends StatefulWidget {
-  final PokemonEnitity pokemon;
+  final PokemonServiceEntity pokemon;
   const PokemonCard({super.key, required this.pokemon});
 
   @override
@@ -14,6 +14,21 @@ class PokemonCard extends StatefulWidget {
 
 class PokemonCardState extends State<PokemonCard> {
   bool isFavorite = false;
+  //nuevo metodo o nuevo helper
+  String get _primaryType {
+    if (widget.pokemon.types.types.isEmpty) return 'normal';
+    return widget.pokemon.types.types.first.type.name;
+  }
+
+  String get _pokemonImage {
+    final officialArtwork =
+        widget.pokemon.sprite.other?.officialArtwork?.frontDefault;
+    if (officialArtwork != null && officialArtwork.isNotEmpty) {
+      return officialArtwork;
+    }
+    return widget.pokemon.sprite.frontDefault;
+  }
+
   String _getIconType(String type) {
     switch (type.toLowerCase()) {
       case 'hoja':
@@ -66,7 +81,7 @@ class PokemonCardState extends State<PokemonCard> {
     return Container(
         margin: EdgeInsets.only(bottom: 15),
         decoration: BoxDecoration(
-          color: _getBackGroundColor(pokemon.types[0]),
+          color: _getBackGroundColor(_primaryType),
           borderRadius: BorderRadius.circular(16),
           //boxShadow: [BoxShadow(color: Colors.black, blurRadius: 8)]
         ),
@@ -102,8 +117,8 @@ class PokemonCardState extends State<PokemonCard> {
                     Wrap(
                       spacing: 8,
                       runSpacing: 4,
-                      children: pokemon.types.map((type) {
-                        return PokemonTypeChip(type: type);
+                      children: pokemon.types.types.map((typeSlot) {
+                        return PokemonTypeChip(type: typeSlot.type.name);
                       }).toList(),
                     ),
                     const SizedBox(height: 14),
@@ -118,16 +133,16 @@ class PokemonCardState extends State<PokemonCard> {
                   //width: 100,
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
-                      color: _getPrincipalColor(pokemon.types[0])),
+                      color: _getPrincipalColor(_primaryType)),
                   child: Stack(
                     children: [
                       Positioned.fill(
                           child: SvgPicture.asset(
-                        'assets/pokemons_types/${_getIconType(pokemon.types[0])}.svg',
+                        'assets/pokemons_types/${_getIconType(_primaryType)}.svg',
                       )),
                       Center(
-                        child: Image.asset(
-                          pokemon.image,
+                        child: Image.network(
+                          _pokemonImage,
                           width: 94,
                           height: 94,
                         ),
